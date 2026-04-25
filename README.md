@@ -1,207 +1,83 @@
-# SIMPLES Compiler - Implementation in Progress
+# 🚀 Compilador SIMPLES (x86-32 NASM)
 
-## 🚀 Current Status
-
-**Lexer Phase: 66% Complete (2/3 tasks)**
-- ✅ Task 1: Token definitions + project setup
-- ✅ Task 2: Lexer core engine
-- ⏳ Task 3: Test suite expansion
-
-**Overall: 2/20 tasks complete (10%)**
+Um compilador completo para a linguagem **SIMPLES**, desenvolvido em C, que traduz código fonte para **Assembly NASM 32-bit puro** destinado ao ambiente Linux, utilizando chamadas de sistema (syscalls) diretas via `int 0x80`.
 
 ---
 
-## Getting Started
+## 🛠️ Arquitetura do Projeto
 
-### 1. Setup Project Structure
+O compilador segue o modelo clássico de múltiplas fases:
 
-```bash
-cd C:\Users\João Victor\Documents\Estudos progeamativos\compiladores\compilador_cop
-python FINAL_SETUP.py
-```
-
-This organizes all files into proper directories.
-
-### 2. Build and Test
-
-```bash
-make clean test
-```
-
-Should show lexer tests passing.
-
-### 3. Review Progress
-
-See:
-- `LEXER_COMPLETE.md` - What's done
-- `STATUS.md` - Current progress
-- `DOCUMENTATION.md` - Full architecture
+1.  **Lexer (`lexer.c`)**: Realiza a análise léxica, convertendo o texto fonte em uma lista de tokens. Suporta 47 tipos diferentes de tokens.
+2.  **Parser (`parser.c`)**: Implementa um **Analisador Descendente Recursivo** que valida a gramática da linguagem e constrói a Árvore de Sintaxe Abstrata (AST).
+3.  **AST (`ast.c`)**: Define a estrutura da árvore com 16 tipos de nós, representando comandos, expressões e declarações.
+4.  **Semantic (`semantic.c`)**: Realiza a verificação de tipos e a validação da tabela de símbolos (ex: variáveis não declaradas).
+5.  **Codegen (`codegen.c`)**: O backend que percorre a AST e gera o código **NASM x86-32**. Implementa rotinas robustas de I/O (conversão ASCII <-> Inteiro) e controle de fluxo (if, while, for).
+6.  **Main (`main.c`)**: Interface de linha de comando para interagir com o compilador.
 
 ---
 
-## Project Structure
+## 📋 Requisitos
 
+- **Windows**: GCC (MinGW) para compilar o `simplesc.exe`.
+- **Docker**: Para montar o assembly gerado e executar o binário Linux resultante.
+- **NASM**: (Incluído na imagem Docker).
+
+---
+
+## 🚀 Como Usar
+
+### 1. Compilar o Compilador (No Windows)
+Abra o PowerShell na pasta do projeto e execute:
+```powershell
+make
 ```
-src/
-  ├── token.h          # All 47 tokens ✅
-  ├── lexer.h          # Lexer interface ✅
-  ├── lexer.c          # Lexer implementation ✅
-  ├── parser.h/c       # Parser (pending)
-  ├── ast.h/c          # AST (pending)
-  ├── semantic.h/c     # Semantic analyzer (pending)
-  ├── codegen.h/c      # Code generator (pending)
-  └── main.c           # CLI entry point (pending)
+*Isso gerará o executável `simplesc.exe`.*
 
-tests/
-  ├── test_lexer.c     # Lexer tests ✅
-  ├── test_parser.c    # Parser tests (pending)
-  ├── test_semantic.c  # Semantic tests (pending)
-  └── test_codegen.c   # Codegen tests (pending)
+### 2. Compilar um Programa SIMPLES
+Para traduzir um código fonte (`.simples`) para Assembly (`.asm`):
+```powershell
+.\simplesc.exe compile examples\fatorial.simples output\fatorial.asm
+```
 
-Makefile              # Build system ✅
-.gitignore           # Git config ✅
+### 3. Montar e Executar (Via Docker)
+Para transformar o `.asm` em um executável Linux e rodar:
+```powershell
+# Iniciar o container (mapeando a pasta atual)
+docker run --rm -it -v "${PWD}:/app" compilador:latest
+
+# Dentro do container (Linux):
+nasm -f elf32 output/fatorial.asm -o output/fatorial.o
+ld -m elf_i386 output/fatorial.o -o output/fatorial
+./output/fatorial
 ```
 
 ---
 
-## Implementation Phases
+## 📚 Funcionalidades Suportadas
 
-### Phase 1: Lexer (Tasks 1-3)
-**Status:** 2/3 ✅
-
-Convert source code to tokens. Complete.
-
-### Phase 2: Parser (Tasks 4-10)
-**Status:** 0/7 ⏳
-
-Convert tokens to AST. Ready to start.
-
-### Phase 3: Semantic (Tasks 11-12)
-**Status:** 0/2 ⏳
-
-Validate types and symbols.
-
-### Phase 4: Codegen (Tasks 13-20)
-**Status:** 0/8 ⏳
-
-Generate NASM assembly.
+- **Tipos de Dados**: Inteiros (`inteiro`).
+- **Entrada e Saída**: `leia`, `escreva`, `escreval` (com suporte a números negativos e limpeza de buffer).
+- **Estruturas de Controle**:
+  - `se ... entao ... senao ... fimse`
+  - `enquanto ... faca ... fimenquanto`
+  - `para ... de ... ate ... passo ... faca ... fimpara`
+- **Operadores**:
+  - Aritméticos: `+`, `-`, `*`, `div`
+  - Relacionais: `=`, `<>`, `<`, `>`, `<=`, `>=`
+  - Lógicos: `e`, `ou`, `nao`
+- **Variáveis**: Declaração múltipla em uma única linha (ex: `inteiro a, b, c;`).
 
 ---
 
-## Key Files
-
-| File | Purpose | Status |
-|------|---------|--------|
-| `FINAL_SETUP.py` | Organize project | Ready |
-| `Makefile` | Build system | Ready |
-| `src/token.h` | Token definitions | ✅ |
-| `src/lexer.h/c` | Tokenizer | ✅ |
-| `tests/test_lexer.c` | Lexer tests | ✅ |
-| `DOCUMENTATION.md` | Full specification | Ready |
-| `plan.md` | Implementation plan | Ready |
+## 📁 Estrutura de Pastas
+- `/src`: Código fonte do compilador em C.
+- `/examples`: Exemplos de programas (Fatorial, Fibonacci, Hello).
+- `/output`: Arquivos `.asm` e binários gerados.
+- `/tests`: Conjunto de testes unitários e de integração.
+- `Dockerfile`: Configuração do ambiente de execução Linux.
 
 ---
 
-## Next Steps
-
-1. **Immediate:** Run `python FINAL_SETUP.py` to organize files
-2. **Then:** Run `make test` to verify lexer works
-3. **Next:** Complete Task 3 (expand lexer tests)
-4. **Then:** Start Phase 2 (Parser implementation - Tasks 4-10)
-
----
-
-## Documentation
-
-- **FINAL_SETUP.py** - Automated project setup
-- **LEXER_COMPLETE.md** - What's been completed
-- **DOCUMENTATION.md** - Language grammar & architecture
-- **plan.md** - Detailed 20-task breakdown
-- **STATUS.md** - Progress tracking
-- **QUICKSTART.md** - Quick reference
-
----
-
-## Build Commands
-
-```bash
-# Clean and rebuild
-make clean all
-
-# Run tests
-make test
-
-# View help
-make help
-```
-
----
-
-## Language Overview
-
-**SIMPLES** is a Portuguese-like pseudocode language that compiles to NASM x86-32 assembly.
-
-Features:
-- Variables (inteiro, flutuante)
-- Arithmetic operators
-- Conditionals (se/entao/senao/fimse)
-- Loops (enquanto, para)
-- I/O (leia, escreva)
-
-Example:
-```simples
-programa fatorial
-  inteiro n, fat, i
-inicio
-  leia n
-  fat <- 1
-  para i de 2 ate n passo 1 faca
-    fat <- fat * i
-  fimpara
-  escreva fat
-fim
-```
-
----
-
-## Architecture
-
-```
-.simples source
-    ↓
-[Lexer] → Tokens
-    ↓
-[Parser] → AST
-    ↓
-[Semantic] → Annotated AST
-    ↓
-[Codegen] → NASM assembly
-    ↓
-.asm file → nasm → Executable
-```
-
----
-
-## Completion Timeline
-
-| Phase | Estimated | Status |
-|-------|-----------|--------|
-| Lexer | 1-2 hrs | 66% |
-| Parser | 2-3 hrs | Pending |
-| Semantic | 1 hr | Pending |
-| Codegen | 3-4 hrs | Pending |
-| **Total** | **7-10 hrs** | **10%** |
-
----
-
-## Contact / Questions
-
-For implementation details, see:
-1. `DOCUMENTATION.md` - Full specification
-2. `plan.md` - Task descriptions
-3. `STATUS.md` - Current progress
-
----
-
-**Ready to continue?** Run `python FINAL_SETUP.py` to get started!
-# compilador-com-copilot
+## ✒️ Autor
+Desenvolvido por **João Victor** como parte dos estudos de Compiladores.
